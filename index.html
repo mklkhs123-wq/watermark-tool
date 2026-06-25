@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watermark Tool – TechPatraa</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: linear-gradient(135deg, #141e30, #243b55);
+    --card: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.1);
+    --green: #1D9E75;
+    --green-light: #25c48f;
+    --green-dark: #0F6E56;
+    --text: #f0f0f0;
+    --muted: #9aa5b4;
+    --accent: rgba(29,158,117,0.15);
+    --radius: 14px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 20px 16px 60px;
+  }
+
+  .header { text-align: center; margin-bottom: 28px; }
+  .header .badge {
+    display: inline-block;
+    background: var(--accent); border: 1px solid var(--green-dark);
+    color: var(--green-light); font-size: 11px; font-weight: 600;
+    letter-spacing: 1.2px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+  }
+  .header h1 {
+    font-size: clamp(22px, 5vw, 32px); font-weight: 700;
+    background: linear-gradient(90deg, #fff 40%, var(--green-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; line-height: 1.2; margin-bottom: 6px;
+  }
+  .header p { color: var(--muted); font-size: 13px; }
+
+  .ad-top { max-width: 360px; margin: 0 auto 20px; text-align: center; }
+  .ad-bottom { max-width: 700px; margin: 24px auto 0; text-align: center; }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 6px; background: rgba(0,0,0,0.2);
+    border-radius: 10px; padding: 5px;
+    max-width: 700px; margin: 0 auto 20px;
+  }
+  .tab-btn {
+    flex: 1; padding: 8px 12px; border: none; border-radius: 7px;
+    background: transparent; color: var(--muted); font-size: 12px;
+    font-weight: 500; cursor: pointer; transition: all 0.2s;
+    font-family: 'Inter', sans-serif; text-align: center;
+  }
+  .tab-btn.active { background: var(--green); color: #fff; }
+
+  .main { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 18px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 600; color: var(--green-light);
+    margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
+  }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 2px dashed var(--card-border); border-radius: 12px;
+    padding: 40px 20px; text-align: center; cursor: pointer;
+    transition: all 0.2s; position: relative;
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--green); background: var(--accent);
+  }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-icon { font-size: 40px; margin-bottom: 10px; }
+  .upload-text { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .upload-sub { font-size: 12px; color: var(--muted); }
+
+  /* FORM */
+  .form-row { margin-bottom: 12px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; background: rgba(0,0,0,0.25);
+    border: 1px solid var(--card-border); border-radius: 8px;
+    color: var(--text); font-family: 'Inter', sans-serif;
+    font-size: 13px; padding: 10px 12px; outline: none; transition: border 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--green); }
+  select option { background: #1a2a3a; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--green);
+    background: transparent; border: none; padding: 4px 0;
+  }
+  input[type="color"] {
+    width: 40px; height: 32px; border: 1px solid var(--card-border);
+    border-radius: 6px; cursor: pointer; background: transparent; padding: 2px;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media(max-width:500px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  .range-val {
+    min-width: 36px; text-align: center; font-size: 12px;
+    font-weight: 600; color: var(--green-light);
+    background: rgba(0,0,0,0.2); border-radius: 5px; padding: 2px 6px;
+  }
+
+  /* POSITION GRID */
+  .position-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    max-width: 180px;
+  }
+  .pos-btn {
+    aspect-ratio: 1; border: 1px solid var(--card-border);
+    border-radius: 6px; background: rgba(255,255,255,0.04);
+    cursor: pointer; transition: all 0.2s; display: flex;
+    align-items: center; justify-content: center; font-size: 10px; color: var(--muted);
+  }
+  .pos-btn:hover, .pos-btn.active {
+    border-color: var(--green); background: var(--accent); color: var(--green-light);
+  }
+
+  /* PREVIEW */
+  .preview-container {
+    border-radius: 10px; overflow: hidden; background: #111;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 200px; position: relative;
+  }
+  #preview-canvas {
+    max-width: 100%; max-height: 480px;
+    display: block; border-radius: 8px;
+  }
+  .preview-placeholder {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 10px; padding: 40px;
+    color: var(--muted); font-size: 13px; text-align: center;
+  }
+  .preview-placeholder .pi { font-size: 40px; }
+
+  /* LOGO UPLOAD */
+  .logo-upload-area {
+    border: 1px dashed var(--card-border); border-radius: 8px;
+    padding: 14px; text-align: center; cursor: pointer;
+    transition: all 0.2s; position: relative;
+  }
+  .logo-upload-area:hover { border-color: var(--green); background: var(--accent); }
+  .logo-upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .logo-preview-wrap {
+    display: flex; align-items: center; gap: 10px; margin-top: 8px;
+  }
+  .logo-preview {
+    width: 50px; height: 50px; border-radius: 6px; object-fit: contain;
+    background: rgba(255,255,255,0.05); display: none;
+  }
+
+  /* BTNS */
+  .btn-generate {
+    width: 100%; padding: 13px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green));
+    border: none; border-radius: 10px; color: #fff;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s; font-family: 'Inter', sans-serif;
+  }
+  .btn-generate:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-generate:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .action-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn-action {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.04); color: var(--muted);
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    transition: all 0.2s; font-family: 'Inter', sans-serif;
+  }
+  .btn-action:hover { border-color: var(--green); color: var(--green-light); background: var(--accent); }
+  .btn-action.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-action.primary:hover { background: var(--green-light); }
+
+  /* PRESET CHIPS */
+  .preset-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .preset-chip {
+    padding: 5px 12px; border-radius: 20px; border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.04); color: var(--muted); font-size: 12px;
+    cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+  }
+  .preset-chip:hover { border-color: var(--green); color: var(--green-light); background: var(--accent); }
+
+  /* COLOR SWATCHES */
+  .color-swatches { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .swatch {
+    width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; transition: transform 0.2s, border-color 0.2s;
+  }
+  .swatch:hover { transform: scale(1.15); }
+  .swatch.selected { border-color: #fff; }
+
+  /* FONT FAMILY SELECT */
+  .font-preview {
+    margin-top: 6px; font-size: 16px; color: var(--text);
+    background: rgba(0,0,0,0.2); border-radius: 6px;
+    padding: 8px 12px; min-height: 36px; word-break: break-all;
+  }
+
+  /* SECTION HIDDEN */
+  .section-hidden { display: none; }
+
+  /* FAQ */
+  .faq-item { border-bottom: 1px solid var(--card-border); }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-q {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 13px 4px; cursor: pointer; font-size: 13px; font-weight: 500;
+    color: var(--text); gap: 10px; transition: color 0.2s;
+  }
+  .faq-q:hover { color: var(--green-light); }
+  .faq-arrow { font-size: 11px; color: var(--muted); transition: transform 0.25s, color 0.2s; flex-shrink: 0; }
+  .faq-a {
+    font-size: 13px; color: var(--muted); line-height: 1.6;
+    max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s; padding: 0 4px;
+  }
+  .faq-a.open { max-height: 200px; padding: 0 4px 13px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--green); color: #fff; padding: 10px 20px;
+    border-radius: 8px; font-size: 13px; font-weight: 500;
+    opacity: 0; transition: all 0.3s; z-index: 999; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- TOP AD -->
+<div class="ad-top">
+  <script type="text/javascript">
+    atOptions = { 'key': '40481fbfeb3ccbe3f4d81eba78ba36e8', 'format': 'iframe', 'height': 50, 'width': 320, 'params': {} };
+  </script>
+  <script type="text/javascript" src="//www.highperformanceformat.com/40481fbfeb3ccbe3f4d81eba78ba36e8/invoke.js"></script>
+</div>
+
+<div class="header">
+  <div class="badge">🔒 Free Tool</div>
+  <h1>Watermark Tool</h1>
+  <p>Add text or logo watermark to your images — free, fast, client-side</p>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('text')">✍️ Text Watermark</button>
+  <button class="tab-btn" onclick="switchTab('logo')">🖼️ Logo Watermark</button>
+</div>
+
+<div class="main">
+
+  <!-- IMAGE UPLOAD -->
+  <div class="card">
+    <div class="card-title">📁 Upload Image</div>
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="img-input" accept="image/*" onchange="handleImage(this)">
+      <div class="upload-icon">🖼️</div>
+      <div class="upload-text">Click or Drag & Drop your image here</div>
+      <div class="upload-sub">Supports JPG, PNG, WebP, GIF · Max 20MB</div>
+    </div>
+    <div id="img-info" style="margin-top:10px; font-size:12px; color:var(--muted); display:none"></div>
+  </div>
+
+  <!-- TEXT WATERMARK TAB -->
+  <div id="tab-text">
+
+    <div class="card">
+      <div class="card-title">✍️ Text Watermark Settings</div>
+
+      <!-- Presets -->
+      <label style="margin-bottom:6px">Quick Presets</label>
+      <div class="preset-grid">
+        <div class="preset-chip" onclick="applyPreset('copyright')">© Copyright</div>
+        <div class="preset-chip" onclick="applyPreset('confidential')">🔒 Confidential</div>
+        <div class="preset-chip" onclick="applyPreset('draft')">📝 Draft</div>
+        <div class="preset-chip" onclick="applyPreset('sample')">🔖 Sample</div>
+        <div class="preset-chip" onclick="applyPreset('techpatraa')">TechPatraa</div>
+        <div class="preset-chip" onclick="applyPreset('donotcopy')">🚫 Do Not Copy</div>
+      </div>
+
+      <div class="form-row">
+        <label>Watermark Text</label>
+        <input type="text" id="wm-text" value="© TechPatraa" oninput="renderPreview()">
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Font Family</label>
+          <select id="wm-font" onchange="renderPreview()">
+            <option value="Inter, sans-serif">Inter</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Courier New', monospace">Courier New</option>
+            <option value="'Times New Roman', serif">Times New Roman</option>
+            <option value="Verdana, sans-serif">Verdana</option>
+            <option value="Impact, sans-serif">Impact</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Font Size</label>
+          <div class="range-row">
+            <input type="range" id="wm-size" min="10" max="120" value="36" oninput="document.getElementById('wm-size-val').textContent=this.value+'px'; renderPreview()">
+            <span class="range-val" id="wm-size-val">36px</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Text Color</label>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="color" id="wm-color" value="#ffffff" oninput="syncColor(this.value); renderPreview()">
+            <input type="text" id="wm-color-hex" value="#ffffff" style="width:90px" oninput="syncColorFromHex(this.value)">
+          </div>
+          <div class="color-swatches" id="color-swatches"></div>
+        </div>
+        <div class="form-row">
+          <label>Font Style</label>
+          <select id="wm-style" onchange="renderPreview()">
+            <option value="normal">Normal</option>
+            <option value="bold">Bold</option>
+            <option value="italic">Italic</option>
+            <option value="bold italic">Bold Italic</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Opacity: <span id="wm-opacity-val" style="color:var(--green-light)">60%</span></label>
+        <input type="range" id="wm-opacity" min="5" max="100" value="60" oninput="document.getElementById('wm-opacity-val').textContent=this.value+'%'; renderPreview()">
+      </div>
+
+      <div class="form-row">
+        <label>Rotation: <span id="wm-rotation-val" style="color:var(--green-light)">-30°</span></label>
+        <input type="range" id="wm-rotation" min="-90" max="90" value="-30" oninput="document.getElementById('wm-rotation-val').textContent=this.value+'°'; renderPreview()">
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Position</label>
+          <select id="wm-position" onchange="renderPreview()">
+            <option value="center">Center</option>
+            <option value="top-left">Top Left</option>
+            <option value="top-center">Top Center</option>
+            <option value="top-right">Top Right</option>
+            <option value="bottom-left">Bottom Left</option>
+            <option value="bottom-center">Bottom Center</option>
+            <option value="bottom-right">Bottom Right</option>
+            <option value="tile">Tile (Repeat)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Text Shadow</label>
+          <select id="wm-shadow" onchange="renderPreview()">
+            <option value="none">None</option>
+            <option value="light">Light Shadow</option>
+            <option value="dark" selected>Dark Shadow</option>
+            <option value="glow">Glow Effect</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Stroke / Outline</label>
+        <select id="wm-stroke" onchange="renderPreview()">
+          <option value="none">None</option>
+          <option value="thin">Thin Stroke</option>
+          <option value="medium">Medium Stroke</option>
+          <option value="thick">Thick Stroke</option>
+        </select>
+      </div>
+
+      <button class="btn-generate" id="apply-text-btn" onclick="renderPreview()" disabled>
+        ⚡ Apply Watermark
+      </button>
+    </div>
+
+  </div>
+
+  <!-- LOGO WATERMARK TAB -->
+  <div id="tab-logo" class="section-hidden">
+
+    <div class="card">
+      <div class="card-title">🖼️ Logo Watermark Settings</div>
+
+      <div class="form-row">
+        <label>Upload Logo / Icon</label>
+        <div class="logo-upload-area" id="logo-upload-area">
+          <input type="file" id="logo-input" accept="image/*" onchange="handleLogo(this)">
+          <div style="font-size:28px; margin-bottom:6px">🏷️</div>
+          <div style="font-size:13px; color:var(--muted)">Click to upload your logo (PNG with transparency recommended)</div>
+        </div>
+        <div class="logo-preview-wrap" id="logo-preview-wrap" style="display:none">
+          <img id="logo-preview" class="logo-preview" src="" alt="logo">
+          <div>
+            <div style="font-size:12px; color:var(--green-light)" id="logo-name"></div>
+            <button class="btn-action" style="margin-top:4px; font-size:11px; padding:4px 10px" onclick="clearLogo()">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Logo Size: <span id="logo-size-val" style="color:var(--green-light)">20%</span> of image width</label>
+        <input type="range" id="logo-size" min="5" max="60" value="20" oninput="document.getElementById('logo-size-val').textContent=this.value+'%'; renderPreview()">
+      </div>
+
+      <div class="form-row">
+        <label>Opacity: <span id="logo-opacity-val" style="color:var(--green-light)">80%</span></label>
+        <input type="range" id="logo-opacity" min="10" max="100" value="80" oninput="document.getElementById('logo-opacity-val').textContent=this.value+'%'; renderPreview()">
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Position</label>
+          <select id="logo-position" onchange="renderPreview()">
+            <option value="bottom-right" selected>Bottom Right</option>
+            <option value="bottom-left">Bottom Left</option>
+            <option value="top-right">Top Right</option>
+            <option value="top-left">Top Left</option>
+            <option value="center">Center</option>
+            <option value="bottom-center">Bottom Center</option>
+            <option value="tile">Tile (Repeat)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Padding from Edge</label>
+          <div class="range-row">
+            <input type="range" id="logo-padding" min="0" max="80" value="20" oninput="document.getElementById('logo-padding-val').textContent=this.value+'px'; renderPreview()">
+            <span class="range-val" id="logo-padding-val">20px</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Rotation: <span id="logo-rotation-val" style="color:var(--green-light)">0°</span></label>
+        <input type="range" id="logo-rotation" min="-180" max="180" value="0" oninput="document.getElementById('logo-rotation-val').textContent=this.value+'°'; renderPreview()">
+      </div>
+
+      <button class="btn-generate" id="apply-logo-btn" onclick="renderPreview()" disabled>
+        ⚡ Apply Logo Watermark
+      </button>
+    </div>
+
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="card">
+    <div class="card-title">👁️ Preview</div>
+    <div class="preview-container" id="preview-container">
+      <div class="preview-placeholder" id="preview-placeholder">
+        <div class="pi">🖼️</div>
+        <div>Upload an image to see the preview</div>
+      </div>
+      <canvas id="preview-canvas" style="display:none"></canvas>
+    </div>
+    <div class="action-bar" id="download-bar" style="display:none">
+      <button class="btn-action primary" onclick="downloadImage('png')">⬇️ Download PNG</button>
+      <button class="btn-action" onclick="downloadImage('jpg')">⬇️ Download JPG</button>
+      <button class="btn-action" onclick="downloadImage('webp')">⬇️ Download WebP</button>
+      <button class="btn-action" onclick="resetAll()">🗑️ Reset</button>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <div class="card-title">❓ Frequently Asked Questions (FAQ)</div>
+    <div id="faq-list"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM AD -->
+<div class="ad-bottom">
+  <script type="text/javascript">
+    atOptions = { 'key': '40481fbfeb3ccbe3f4d81eba78ba36e8', 'format': 'iframe', 'height': 50, 'width': 320, 'params': {} };
+  </script>
+  <script type="text/javascript" src="//www.highperformanceformat.com/40481fbfeb3ccbe3f4d81eba78ba36e8/invoke.js"></script>
+</div>
+
+<!-- EFFECTIVECPM -->
+<div id="d6326e2bc11513c8d9ebfbc2f5913f5f"></div>
+<script type="text/javascript" src="//effectivecpmnetwork.com/d6326e2bc11513c8d9ebfbc2f5913f5f/invoke.js"></script>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== STATE ====================
+let originalImage = null;
+let logoImage = null;
+let activeTab = 'text';
+
+const COLOR_SWATCHES = ['#ffffff','#000000','#ff0000','#ffd700','#00ff00','#00bfff','#ff69b4','#ff8c00','#8a2be2','#25c48f'];
+
+const PRESETS = {
+  copyright:    { text: '© Copyright 2026', size: 32, color: '#ffffff', opacity: 60, rotation: 0,   position: 'bottom-right', style: 'normal' },
+  confidential: { text: '🔒 CONFIDENTIAL',  size: 48, color: '#ff0000', opacity: 50, rotation: -30, position: 'center',       style: 'bold' },
+  draft:        { text: 'DRAFT',            size: 72, color: '#888888', opacity: 40, rotation: -30, position: 'center',       style: 'bold' },
+  sample:       { text: 'SAMPLE',           size: 64, color: '#ffd700', opacity: 50, rotation: -30, position: 'center',       style: 'bold italic' },
+  techpatraa:   { text: '© TechPatraa',     size: 28, color: '#25c48f', opacity: 70, rotation: 0,   position: 'bottom-right', style: 'bold' },
+  donotcopy:    { text: '🚫 Do Not Copy',   size: 36, color: '#ff4444', opacity: 55, rotation: -20, position: 'center',       style: 'bold' },
+};
+
+// ==================== INIT ====================
+function initSwatches() {
+  document.getElementById('color-swatches').innerHTML = COLOR_SWATCHES.map(c => `
+    <div class="swatch" style="background:${c}" onclick="pickSwatch('${c}')" title="${c}"></div>
+  `).join('');
+}
+
+function pickSwatch(color) {
+  document.getElementById('wm-color').value = color;
+  document.getElementById('wm-color-hex').value = color;
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+  event.target.classList.add('selected');
+  renderPreview();
+}
+
+function syncColor(val) {
+  document.getElementById('wm-color-hex').value = val;
+}
+function syncColorFromHex(val) {
+  if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+    document.getElementById('wm-color').value = val;
+    renderPreview();
+  }
+}
+
+// ==================== TABS ====================
+function switchTab(tab) {
+  activeTab = tab;
+  ['text','logo'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('section-hidden', t !== tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', ['text','logo'][i] === tab);
+  });
+  renderPreview();
+}
+
+// ==================== IMAGE UPLOAD ====================
+function handleImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) { showToast('❌ File too large! Max 20MB'); return; }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      originalImage = img;
+      document.getElementById('img-info').style.display = 'block';
+      document.getElementById('img-info').textContent = `📁 ${file.name} · ${img.width}×${img.height}px · ${(file.size/1024).toFixed(1)}KB`;
+      document.getElementById('apply-text-btn').disabled = false;
+      document.getElementById('apply-logo-btn').disabled = false;
+      renderPreview();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Drag & drop
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    const dt = new DataTransfer(); dt.items.add(file);
+    document.getElementById('img-input').files = dt.files;
+    handleImage(document.getElementById('img-input'));
+  }
+});
+
+// ==================== LOGO ====================
+function handleLogo(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      logoImage = img;
+      const preview = document.getElementById('logo-preview');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+      document.getElementById('logo-preview-wrap').style.display = 'flex';
+      document.getElementById('logo-name').textContent = file.name;
+      renderPreview();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearLogo() {
+  logoImage = null;
+  document.getElementById('logo-preview').style.display = 'none';
+  document.getElementById('logo-preview-wrap').style.display = 'none';
+  document.getElementById('logo-input').value = '';
+  renderPreview();
+}
+
+// ==================== PRESETS ====================
+function applyPreset(key) {
+  const p = PRESETS[key];
+  document.getElementById('wm-text').value = p.text;
+  document.getElementById('wm-size').value = p.size;
+  document.getElementById('wm-size-val').textContent = p.size + 'px';
+  document.getElementById('wm-color').value = p.color;
+  document.getElementById('wm-color-hex').value = p.color;
+  document.getElementById('wm-opacity').value = p.opacity;
+  document.getElementById('wm-opacity-val').textContent = p.opacity + '%';
+  document.getElementById('wm-rotation').value = p.rotation;
+  document.getElementById('wm-rotation-val').textContent = p.rotation + '°';
+  document.getElementById('wm-position').value = p.position;
+  document.getElementById('wm-style').value = p.style;
+  renderPreview();
+}
+
+// ==================== RENDER PREVIEW ====================
+function renderPreview() {
+  if (!originalImage) return;
+
+  const canvas = document.getElementById('preview-canvas');
+  const ctx = canvas.getContext('2d');
+
+  canvas.width = originalImage.width;
+  canvas.height = originalImage.height;
+
+  // Draw original image
+  ctx.drawImage(originalImage, 0, 0);
+
+  if (activeTab === 'text') {
+    drawTextWatermark(ctx, canvas.width, canvas.height);
+  } else {
+    if (logoImage) drawLogoWatermark(ctx, canvas.width, canvas.height);
+  }
+
+  // Show canvas
+  document.getElementById('preview-placeholder').style.display = 'none';
+  canvas.style.display = 'block';
+  document.getElementById('download-bar').style.display = 'flex';
+}
+
+// ==================== TEXT WATERMARK ====================
+function drawTextWatermark(ctx, W, H) {
+  const text     = document.getElementById('wm-text').value || '© Watermark';
+  const fontSize = parseInt(document.getElementById('wm-size').value);
+  const color    = document.getElementById('wm-color').value;
+  const opacity  = parseInt(document.getElementById('wm-opacity').value) / 100;
+  const rotation = parseInt(document.getElementById('wm-rotation').value) * Math.PI / 180;
+  const position = document.getElementById('wm-position').value;
+  const fontStyle= document.getElementById('wm-style').value;
+  const fontFam  = document.getElementById('wm-font').value;
+  const shadow   = document.getElementById('wm-shadow').value;
+  const stroke   = document.getElementById('wm-stroke').value;
+
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.font = `${fontStyle} ${fontSize}px ${fontFam}`;
+  ctx.fillStyle = color;
+
+  // Shadow
+  if (shadow !== 'none') {
+    if (shadow === 'dark')  { ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 6; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 2; }
+    if (shadow === 'light') { ctx.shadowColor = 'rgba(255,255,255,0.8)'; ctx.shadowBlur = 6; ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 1; }
+    if (shadow === 'glow')  { ctx.shadowColor = color; ctx.shadowBlur = 15; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; }
+  }
+
+  // Stroke
+  let strokeWidth = 0;
+  if (stroke === 'thin')   strokeWidth = 1;
+  if (stroke === 'medium') strokeWidth = 2;
+  if (stroke === 'thick')  strokeWidth = 4;
+
+  const metrics = ctx.measureText(text);
+  const tw = metrics.width;
+  const th = fontSize;
+
+  if (position === 'tile') {
+    const padding = fontSize * 3;
+    for (let y = -H; y < H * 2; y += padding + th) {
+      for (let x = -W; x < W * 2; x += padding + tw) {
+        ctx.save();
+        ctx.translate(x + tw/2, y + th/2);
+        ctx.rotate(rotation);
+        if (strokeWidth > 0) { ctx.strokeStyle = getContrastColor(color); ctx.lineWidth = strokeWidth; ctx.strokeText(text, -tw/2, th/2); }
+        ctx.fillText(text, -tw/2, th/2);
+        ctx.restore();
+      }
+    }
+  } else {
+    const pad = 24;
+    let x, y;
+    switch(position) {
+      case 'top-left':      x = pad;        y = th + pad; break;
+      case 'top-center':    x = (W-tw)/2;   y = th + pad; break;
+      case 'top-right':     x = W-tw-pad;   y = th + pad; break;
+      case 'bottom-left':   x = pad;        y = H - pad;  break;
+      case 'bottom-center': x = (W-tw)/2;   y = H - pad;  break;
+      case 'bottom-right':  x = W-tw-pad;   y = H - pad;  break;
+      default:              x = (W-tw)/2;   y = H/2;      break; // center
+    }
+    ctx.translate(x + tw/2, y);
+    ctx.rotate(rotation);
+    if (strokeWidth > 0) { ctx.strokeStyle = getContrastColor(color); ctx.lineWidth = strokeWidth; ctx.strokeText(text, -tw/2, 0); }
+    ctx.fillText(text, -tw/2, 0);
+  }
+
+  ctx.restore();
+}
+
+function getContrastColor(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return (r*299 + g*587 + b*114) / 1000 > 128 ? '#000000' : '#ffffff';
+}
+
+// ==================== LOGO WATERMARK ====================
+function drawLogoWatermark(ctx, W, H) {
+  const sizePercent = parseInt(document.getElementById('logo-size').value) / 100;
+  const opacity     = parseInt(document.getElementById('logo-opacity').value) / 100;
+  const position    = document.getElementById('logo-position').value;
+  const padding     = parseInt(document.getElementById('logo-padding').value);
+  const rotation    = parseInt(document.getElementById('logo-rotation').value) * Math.PI / 180;
+
+  const logoW = W * sizePercent;
+  const logoH = (logoImage.height / logoImage.width) * logoW;
+
+  ctx.save();
+  ctx.globalAlpha = opacity;
+
+  if (position === 'tile') {
+    const gapX = logoW * 1.5, gapY = logoH * 2;
+    for (let y = 0; y < H + logoH; y += gapY) {
+      for (let x = 0; x < W + logoW; x += gapX) {
+        ctx.save();
+        ctx.translate(x + logoW/2, y + logoH/2);
+        ctx.rotate(rotation);
+        ctx.drawImage(logoImage, -logoW/2, -logoH/2, logoW, logoH);
+        ctx.restore();
+      }
+    }
+  } else {
+    let x, y;
+    switch(position) {
+      case 'top-left':      x = padding;        y = padding; break;
+      case 'top-right':     x = W-logoW-padding; y = padding; break;
+      case 'bottom-left':   x = padding;        y = H-logoH-padding; break;
+      case 'bottom-right':  x = W-logoW-padding; y = H-logoH-padding; break;
+      case 'bottom-center': x = (W-logoW)/2;    y = H-logoH-padding; break;
+      default:              x = (W-logoW)/2;    y = (H-logoH)/2; break;
+    }
+    ctx.translate(x + logoW/2, y + logoH/2);
+    ctx.rotate(rotation);
+    ctx.drawImage(logoImage, -logoW/2, -logoH/2, logoW, logoH);
+  }
+
+  ctx.restore();
+}
+
+// ==================== DOWNLOAD ====================
+function downloadImage(format) {
+  if (!originalImage) { showToast('Upload an image first!'); return; }
+  const canvas = document.getElementById('preview-canvas');
+  const mimeType = format === 'jpg' ? 'image/jpeg' : format === 'webp' ? 'image/webp' : 'image/png';
+  const quality = format === 'png' ? 1 : 0.92;
+  const dataUrl = canvas.toDataURL(mimeType, quality);
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = `watermarked-techpatraa.${format}`;
+  a.click();
+  showToast(`✅ Downloaded as ${format.toUpperCase()}!`);
+}
+
+// ==================== RESET ====================
+function resetAll() {
+  originalImage = null; logoImage = null;
+  document.getElementById('img-input').value = '';
+  document.getElementById('logo-input').value = '';
+  document.getElementById('preview-canvas').style.display = 'none';
+  document.getElementById('preview-placeholder').style.display = 'flex';
+  document.getElementById('download-bar').style.display = 'none';
+  document.getElementById('img-info').style.display = 'none';
+  document.getElementById('apply-text-btn').disabled = true;
+  document.getElementById('apply-logo-btn').disabled = true;
+  document.getElementById('logo-preview-wrap').style.display = 'none';
+  showToast('🗑️ Reset done!');
+}
+
+// ==================== FAQ ====================
+const FAQS = [
+  { q: "What is the Watermark Tool?", a: "It is a free online tool that lets you add text or logo watermarks to your images directly in the browser. No upload to any server — everything is processed on your device." },
+  { q: "Is my image uploaded to any server?", a: "No! This tool is 100% client-side. Your image never leaves your device. All processing happens in your browser, so your photos are completely safe and private." },
+  { q: "What image formats are supported?", a: "You can upload JPG, PNG, WebP, and GIF images. You can download the watermarked image as PNG, JPG, or WebP." },
+  { q: "Can I add my logo as a watermark?", a: "Yes! Switch to the Logo Watermark tab, upload your logo (PNG with transparent background works best), and adjust the size, position, opacity, and rotation." },
+  { q: "How do I make the watermark transparent?", a: "Use the Opacity slider to control how transparent the watermark appears. Lower values make it more transparent, higher values make it more visible." },
+  { q: "Can I tile the watermark across the entire image?", a: "Yes! Select 'Tile (Repeat)' from the Position dropdown and the watermark will repeat across the entire image, which is great for strong copyright protection." },
+  { q: "What is the best position for a watermark?", a: "Bottom-right is the most common position for copyright watermarks. For maximum protection against cropping, use the Tile option which covers the entire image." },
+  { q: "Can I rotate the watermark?", a: "Yes! Use the Rotation slider to rotate the text or logo watermark at any angle from -90° to +90°. A -30° diagonal angle is very popular." },
+  { q: "How large can the image be?", a: "The tool supports images up to 20MB in size. For very large images, processing may take a few seconds depending on your device." },
+  { q: "Is this tool free to use?", a: "Yes, the Watermark Tool is completely free. No account, no signup, and no payment required. Use it unlimited times." }
+];
+
+function initFAQ() {
+  document.getElementById('faq-list').innerHTML = FAQS.map((f, i) => `
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(${i})">
+        <span>${f.q}</span>
+        <span class="faq-arrow" id="faq-arrow-${i}">▼</span>
+      </div>
+      <div class="faq-a" id="faq-a-${i}">${f.a}</div>
+    </div>
+  `).join('');
+}
+
+function toggleFAQ(i) {
+  const ans = document.getElementById('faq-a-' + i);
+  const arrow = document.getElementById('faq-arrow-' + i);
+  const isOpen = ans.classList.contains('open');
+  document.querySelectorAll('.faq-a').forEach(el => el.classList.remove('open'));
+  document.querySelectorAll('.faq-arrow').forEach(el => { el.style.transform = ''; el.style.color = ''; });
+  if (!isOpen) {
+    ans.classList.add('open');
+    arrow.style.transform = 'rotate(180deg)';
+    arrow.style.color = 'var(--green-light)';
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Init
+initSwatches();
+initFAQ();
+</script>
+</body>
+</html>
